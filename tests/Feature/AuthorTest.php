@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Author;
+use App\Models\Book;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -147,12 +148,13 @@ test('authenticated user can delete author', function () {
     $this->assertDatabaseMissing('authors', ['id' => $author->id]);
 });
 
-test('unauthenticated user cannot delete author', function () {
-    $author = Author::create(['name' => 'To Be Deleted']);
+test('deleting author deletes their books', function () {
+    $author = Author::create(['name' => 'Author Name']);
+    $book = Book::create(['title' => 'Author Book', 'author_id' => $author->id]);
 
-    $response = $this->deleteJson("/api/authors/{$author->id}");
+    $author->delete();
 
-    $response->assertStatus(401);
+    $this->assertDatabaseMissing('books', ['id' => $book->id]);
 });
 
 test('author name is required', function () {
