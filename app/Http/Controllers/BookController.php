@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\BookCreated;
+use App\Events\BookDeleted;
 use App\Http\Requests\Book\StoreBookRequest;
 use App\Http\Requests\Book\UpdateBookRequest;
 use App\Http\Resources\BookResource;
@@ -19,6 +21,8 @@ class BookController extends Controller
     public function store(StoreBookRequest $request)
     {
         $book = Book::create($request->validated());
+
+        event(new BookCreated($book->author));
 
         return new BookResource($book);
     }
@@ -39,7 +43,10 @@ class BookController extends Controller
 
     public function destroy(Book $book)
     {
+        $author = $book->author;
         $book->delete();
+
+        event(new BookDeleted($author));
 
         return response()->noContent();
     }
