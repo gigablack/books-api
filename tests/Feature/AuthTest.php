@@ -68,3 +68,68 @@ test('registration fails with duplicate email', function () {
     $response->assertStatus(422)
         ->assertJsonValidationErrors(['email']);
 });
+
+// Login Tests
+test('user can login with valid credentials', function () {
+    $user = User::factory()->create([
+        'email' => 'test@example.com',
+        'password' => bcrypt('password123'),
+    ]);
+
+    $response = $this->postJson('/api/login', [
+        'email' => 'test@example.com',
+        'password' => 'password123',
+    ]);
+
+    $response->assertStatus(200)
+        ->assertJsonStructure([
+            'user' => ['id', 'name', 'email'],
+            'token',
+        ]);
+});
+
+test('login fails with wrong password', function () {
+    $user = User::factory()->create([
+        'email' => 'test@example.com',
+        'password' => bcrypt('password123'),
+    ]);
+
+    $response = $this->postJson('/api/login', [
+        'email' => 'test@example.com',
+        'password' => 'wrongpassword',
+    ]);
+
+    $response->assertStatus(401)
+        ->assertJson([
+            'message' => 'Invalid credentials',
+        ]);
+});
+
+test('login fails with non-existent email', function () {
+    $response = $this->postJson('/api/login', [
+        'email' => 'nonexistent@example.com',
+        'password' => 'password123',
+    ]);
+
+    $response->assertStatus(401)
+        ->assertJson([
+            'message' => 'Invalid credentials',
+        ]);
+});
+
+test('login returns jwt token', function () {
+    $user = User::factory()->create([
+        'email' => 'test@example.com',
+        'password' => bcrypt('password123'),
+    ]);
+
+    $response = $this->postJson('/api/login', [
+        'email' => 'test@example.com',
+        'password' => 'password123',
+    ]);
+
+    $response->assertStatus(200);
+    $token = $response->json('token');
+
+    expect($token)->toBeString()->not->toBeEmpty();
+});
