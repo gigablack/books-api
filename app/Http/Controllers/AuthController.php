@@ -50,4 +50,18 @@ class AuthController extends Controller
             'token' => $token,
         ]);
     }
+
+    public function logout()
+    {
+        auth('api')->logout();
+
+        return response()->json([
+            'message' => 'Successfully logged out',
+        ]);
+    }
+
+    public function me()
+    {
+        return response()->json(auth('api')->user());
+    }
 }

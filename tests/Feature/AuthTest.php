@@ -133,3 +133,48 @@ test('login returns jwt token', function () {
 
     expect($token)->toBeString()->not->toBeEmpty();
 });
+
+// Logout Tests
+test('authenticated user can logout', function () {
+    $user = User::factory()->create();
+    $token = auth('api')->login($user);
+
+    $response = $this->withHeader('Authorization', "Bearer $token")
+        ->postJson('/api/logout');
+
+    $response->assertStatus(200)
+        ->assertJson([
+            'message' => 'Successfully logged out',
+        ]);
+});
+
+test('unauthenticated user cannot logout', function () {
+    $response = $this->postJson('/api/logout');
+
+    $response->assertStatus(401);
+});
+
+// Me Tests
+test('authenticated user can get their info', function () {
+    $user = User::factory()->create([
+        'name' => 'Test User',
+        'email' => 'test@example.com',
+    ]);
+    $token = auth('api')->login($user);
+
+    $response = $this->withHeader('Authorization', "Bearer $token")
+        ->getJson('/api/me');
+
+    $response->assertStatus(200)
+        ->assertJson([
+            'id' => $user->id,
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+        ]);
+});
+
+test('unauthenticated user cannot access protected routes', function () {
+    $response = $this->getJson('/api/me');
+
+    $response->assertStatus(401);
+});
