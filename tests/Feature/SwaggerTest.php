@@ -1,7 +1,7 @@
 <?php
 
 test('the swagger documentation is accessible', function () {
-    $response = $this->get('/api/docs');
+    $response = $this->get('/');
 
     $response->assertStatus(200);
 });
@@ -9,17 +9,11 @@ test('the swagger documentation is accessible', function () {
 test('the root route redirects to swagger documentation', function () {
     $response = $this->get('/api');
 
-    $response->assertRedirect('/api/docs');
+    $response->assertRedirect('/');
 });
 
 test('the swagger json is accessible', function () {
     $response = $this->get('/api/docs/json');
 
     $response->assertStatus(200);
-});
-
-test('the root app route redirects to swagger documentation', function () {
-    $response = $this->get('/');
-
-    $response->assertRedirect('/api/docs');
 });
