@@ -6,6 +6,18 @@ use App\Http\Controllers\BookController;
 use App\Http\Controllers\ExportController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/', function () {
+    return redirect('/api/docs');
+});
+
+Route::get('/docs', function () {
+    return view('swagger');
+});
+
+Route::get('/docs/json', function () {
+    return file_get_contents(public_path('swagger.json'));
+});
+
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 

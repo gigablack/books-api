@@ -1,0 +1,215 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Books API",
+    "description": "API para la gestión de libros y autores con autenticación JWT",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "/api",
+      "description": "API Server"
+    }
+  ],
+  "paths": {
+    "/register": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Registrar un nuevo usuario",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "email", "password", "password_confirmation"],
+                "properties": {
+                  "name": { "type": "string", "example": "Test User" },
+                  "email": { "type": "string", "format": "email", "example": "test@example.com" },
+                  "password": { "type": "string", "format": "password", "example": "password123" },
+                  "password_confirmation": { "type": "string", "format": "password", "example": "password123" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Usuario registrado exitosamente" }
+        }
+      }
+    },
+    "/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Iniciar sesión",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "format": "email", "example": "test@example.com" },
+                  "password": { "type": "string", "format": "password", "example": "password123" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Login exitoso" },
+          "401": { "description": "Credenciales inválidas" }
+        }
+      }
+    },
+    "/logout": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Cerrar sesión",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Sesión cerrada correctamente" }
+        }
+      }
+    },
+    "/me": {
+      "get": {
+        "tags": ["Auth"],
+        "summary": "Obtener datos del usuario autenticado",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Datos del usuario" }
+        }
+      }
+    },
+    "/authors": {
+      "get": {
+        "tags": ["Authors"],
+        "summary": "Listar todos los autores",
+        "responses": {
+          "200": { "description": "Lista paginada de autores" }
+        }
+      },
+      "post": {
+        "tags": ["Authors"],
+        "summary": "Crear un nuevo autor",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Author" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Autor creado" }
+        }
+      }
+    },
+    "/authors/{id}": {
+      "get": {
+        "tags": ["Authors"],
+        "summary": "Obtener un autor específico",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "200": { "description": "Datos del autor" },
+          "404": { "description": "No encontrado" }
+        }
+      },
+      "put": {
+        "tags": ["Authors"],
+        "summary": "Actualizar un autor",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Author" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Autor actualizado" }
+        }
+      },
+      "delete": {
+        "tags": ["Authors"],
+        "summary": "Eliminar un autor",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "204": { "description": "Eliminado" }
+        }
+      }
+    },
+    "/books": {
+      "get": {
+        "tags": ["Books"],
+        "summary": "Listar todos los libros",
+        "responses": {
+          "200": { "description": "Lista paginada de libros" }
+        }
+      },
+      "post": {
+        "tags": ["Books"],
+        "summary": "Crear un nuevo libro",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Book" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Libro creado" }
+        }
+      }
+    },
+    "/export": {
+      "get": {
+        "tags": ["Export"],
+        "summary": "Exportar datos a Excel",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Archivo XLSX" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Author": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "id": { "type": "integer", "readOnly": true },
+          "name": { "type": "string", "example": "Gabriel García Márquez" },
+          "bio": { "type": "string" },
+          "birth_date": { "type": "string", "format": "date" },
+          "books_count": { "type": "integer", "readOnly": true }
+        }
+      },
+      "Book": {
+        "type": "object",
+        "required": ["title", "author_id"],
+        "properties": {
+          "id": { "type": "integer", "readOnly": true },
+          "title": { "type": "string", "example": "Cien años de soledad" },
+          "description": { "type": "string" },
+          "author_id": { "type": "integer" }
+        }
+      }
+    }
+  }
+}
