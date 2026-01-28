@@ -17,7 +17,7 @@ services:
     container_name: books-api-web
     restart: unless-stopped
     ports:
-      - "8080:80"
+      - "${APP_PORT:-8080}:80"
     volumes:
       - .:/var/www
       - ./.docker/nginx/conf.d:/etc/nginx/conf.d
