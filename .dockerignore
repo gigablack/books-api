@@ -1,0 +1,15 @@
+.git
+.docker
+.env
+.env.docker
+composer_install.log
+node_modules
+vendor
+storage/certs/*.pem
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/testing/*
+storage/framework/views/*
+storage/logs/*
+phpunit.result.cache
+.phpunit.cache
