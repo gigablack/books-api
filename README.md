@@ -66,10 +66,18 @@ Accede a la documentación interactiva y prueba los endpoints directamente desde
 
 ## 🧪 Testing
 
-Para ejecutar la suite de pruebas dentro de Docker:
+Para ejecutar la suite de pruebas dentro de Docker, asegúrate de que los contenedores estén corriendo y usa el siguiente comando:
 
 ```bash
-docker-compose exec app vendor/bin/pest
+# Ejecutar todos los tests
+docker-compose exec app php artisan test
+```
+
+También puedes ejecutar un archivo de test específico:
+
+```bash
+# Ejecutar un test específico
+docker-compose exec app php artisan test tests/Feature/AuthorTest.php
 ```
 
 ---
