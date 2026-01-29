@@ -27,7 +27,7 @@ Sigue estos pasos para tener la API funcionando de inmediato:
     docker-compose up -d --build
     ```
 
-¡Y listo! La API estará disponible en: **`http://localhost:8080`** 🚀
+¡Y listo! La API estará disponible en: **`http://localhost:8888`** 🚀
 
 ---
 
